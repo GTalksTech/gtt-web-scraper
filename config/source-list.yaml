@@ -89,6 +89,7 @@ trusted:
   - debian.org
   - developer.mozilla.org
   - docker.com
+  - git-scm.com
   - github.com
   - gitlab.com
   - go.dev
