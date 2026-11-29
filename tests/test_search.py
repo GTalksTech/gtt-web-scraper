@@ -477,3 +477,28 @@ def test_searxng_can_be_forced(client: TestClient, providers: FakeSearchProvider
     assert status == 200
     assert body["provider"] == "searxng"
     assert providers.calls() == ["searxng"]
+
+
+def test_tavily_is_asked_for_more_than_the_limit_so_a_trusted_result_can_surface(
+    config: Config, providers: FakeSearchProviders
+) -> None:
+    # Incident #26: git-scm.com was beyond Tavily's first ten results for "git rebase
+    # documentation", so the Source List had nothing to boost.
+    config.source_list = SourceList(trusted=["git-scm.com"], blocked=[])
+    for name in ("tinyfish", "exa"):
+        providers.fail(name)
+    others = [
+        Hit(f"Other {i}", f"https://example.org/{i}", "x") for i in range(1, 13)
+    ]
+    providers.answer(
+        "tavily", [*others, Hit("Docs", "https://git-scm.com/docs/git-rebase", "Docs.")]
+    )
+
+    status, body = search_v2(
+        TestClient(create_app(config)), "git rebase documentation", limit=10
+    )
+
+    assert status == 200
+    assert body["data"]["web"][0]["url"] == "https://git-scm.com/docs/git-rebase"
+    assert len(body["data"]["web"]) == 10
+    assert providers.requests["tavily"][0]["max_results"] == 20

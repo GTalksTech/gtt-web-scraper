@@ -182,7 +182,10 @@ class Tavily(_HttpProvider):
             headers={"Authorization": f"Bearer {self._key()}"},
             json={
                 "query": query,
-                "max_results": min(limit, 20),
+                # Always the most Tavily gives for the same one credit: the Source List
+                # ranks them and the search chain trims to the Caller's limit, so a
+                # trusted site just outside the first `limit` still surfaces.
+                "max_results": 20,
                 "search_depth": "basic",
                 "topic": "general",
             },
@@ -196,7 +199,7 @@ class Tavily(_HttpProvider):
                 published=r.get("published_date") or None,
             )
             for r in _results(body)
-        ][:limit]
+        ]
 
 
 class _DuckDuckGoPage(Duckduckgo):
