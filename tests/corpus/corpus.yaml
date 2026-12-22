@@ -106,3 +106,13 @@
   status: 200
   headers: {"content-type": "text/html; charset=UTF-8", "server": "cloudflare envoy"}
   expected: rejected
+
+- name: x_home_noscript_notice
+  # Reconstructed from the sample in incident #35 (the raw page was not captured): the
+  # "JavaScript is disabled" notice x.com serves in place of the app, 295 chars of text.
+  url: https://x.com/home
+  captured: 2026-12-22
+  status: 200
+  headers: {"content-type": "text/html; charset=utf-8"}
+  expected: rejected
+  reason: empty_shell

@@ -172,6 +172,29 @@ _SHELL_MARKERS = (
 )
 
 
+# Wording of the "JavaScript is off" notice an app serves in place of its content. Matched
+# on the extracted text of a thin page, never the HTML: real pages carry <noscript> too
+# (corpus: x_home_noscript_notice).
+_NO_JS_PHRASES = (
+    "javascript is disabled",
+    "javascript is not available",
+    "javascript is required",
+    "javascript must be enabled",
+    "enable javascript",
+    "requires javascript",
+)
+
+
+def _no_javascript_notice(page: FetchedPage, thin: bool) -> Verdict | None:
+    if not thin:
+        return None
+    text = page.markdown.lower()
+    found = [p for p in _NO_JS_PHRASES if p in text]
+    if found:
+        return Verdict("rejected", EMPTY_SHELL, f"{len(page.markdown)} chars of text; {', '.join(found)}")
+    return None
+
+
 def judge(page: FetchedPage, config: GateConfig) -> Verdict:
     html = page.html.lower()
     length = len(page.markdown)
@@ -182,7 +205,11 @@ def judge(page: FetchedPage, config: GateConfig) -> Verdict:
         return challenge
     if not 200 <= page.status < 300:
         return Verdict("rejected", f"http_{page.status}", f"status {page.status}")
-    for check in (_cookie_wall(page, thin), _title_or_soft_404(page, thin)):
+    for check in (
+        _cookie_wall(page, thin),
+        _title_or_soft_404(page, thin),
+        _no_javascript_notice(page, thin),
+    ):
         if check:
             return check
     if length < config.min_chars:
