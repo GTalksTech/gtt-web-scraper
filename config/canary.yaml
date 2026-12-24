@@ -72,8 +72,6 @@
   expected: accepted
 - url: https://www.theregister.com/
   expected: accepted
-- url: https://pypi.org/project/requests/
-  expected: accepted
 
 # ── known-bad: missing pages that must never come back as content ──────────
 - url: https://github.com/GTalksTech/definitely-not-a-repo-xyz
@@ -127,6 +125,11 @@
   expected: accepted
   fetcher: chrome
 - url: https://crates.io/crates/serde
+  expected: accepted
+  fetcher: chrome
+# pypi.org answers the plain download with a "Client Challenge" page ("JavaScript is
+# disabled", 288 chars; incident #37, 2026-12-24), which the Content Gate rightly rejects.
+- url: https://pypi.org/project/requests/
   expected: accepted
   fetcher: chrome
 

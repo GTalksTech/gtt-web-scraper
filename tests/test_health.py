@@ -549,6 +549,14 @@ def test_the_seeded_canary_set_has_javascript_heavy_pages_for_the_chrome_fetcher
     assert len({site_of(e.url) for e in chrome}) == len(chrome)  # one site each
 
 
+def test_pypi_is_checked_through_chrome_because_the_plain_download_gets_a_client_challenge() -> None:
+    pages = load_canary_set(DEFAULT_PATH.parent / CANARY_SET_FILE).pages
+
+    pypi = [e for e in pages if site_of(e.url) == "pypi.org"]
+
+    assert [(e.expected, e.fetcher) for e in pypi] == [("accepted", "chrome")]
+
+
 def test_the_seeded_canary_set_has_searches_asked_of_every_provider() -> None:
     searches = load_canary_set(DEFAULT_PATH.parent / CANARY_SET_FILE).searches
 
