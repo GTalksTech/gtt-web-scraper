@@ -116,3 +116,14 @@
   headers: {"content-type": "text/html; charset=utf-8"}
   expected: rejected
   reason: empty_shell
+
+- name: pypi_client_challenge
+  # Reconstructed from the sample in incident #37 (the raw page was not captured): the
+  # "Client Challenge" notice pypi.org serves the plain download from the home connection,
+  # 288 chars of text. A block page, so rejecting it is right; Chrome runs its script.
+  url: https://pypi.org/project/requests/
+  captured: 2026-12-24
+  status: 200
+  headers: {"content-type": "text/html; charset=utf-8"}
+  expected: rejected
+  reason: empty_shell
